@@ -99,15 +99,16 @@ function drawRadar(t) {
 const vilAt = (lon, lat) => { const x = Math.floor((lon + 74.9) * 100), y = Math.floor((41.4 - lat) * 100); return x < 0 || y < 0 || x >= GW || y >= GH ? 0 : field[y * GW + x] / 16; };
 
 // ---- Falling rain -----------------------------------------------------
-const drops = Array.from({ length: CALM ? 0 : 1500 }, () => ({ x: 0, y: 0, z: -1, v: 1, a: 0 }));
+const drops = Array.from({ length: 1500 }, () => ({ x: 0, y: 0, z: -1, v: 1, a: 0 }));
 function rain(dt, view) {
-  const span = 260 / 2 ** (view.zoom), cx = view.longitude, cy = view.latitude, h = 5200 * lift();
+  const tilted = view.pitch > 10, deg = 360 / 512 / 2 ** view.zoom, span = 260 / 2 ** view.zoom;
+  const wide = tilted ? span * 2.6 : W() * deg, high = tilted ? span * 1.9 : H() * deg * .76, cx = view.longitude, cy = view.latitude, h = 5200 * lift();
   for (const d of drops) {
     d.z -= dt * h * 1.9 * d.v;
     if (d.z > 0) continue;
     d.a = 0; d.z = h * Math.random();
     for (let k = 0; k < 3; k++) {
-      const x = cx + (Math.random() - .5) * span * 2.6, y = cy + (Math.random() - .42) * span * 1.9, v = vilAt(x, y);
+      const x = cx + (Math.random() - .5) * wide, y = cy + (Math.random() - (tilted ? .42 : .5)) * high, v = vilAt(x, y);
       if (v > 4 && Math.random() < .25 + (v - 4) / 11) { d.x = x; d.y = y; d.z = h * (.75 + Math.random() * .25); d.v = .8 + Math.random() * .4; d.a = 60 + clamp((v - 4) / 11) * 130; break; }
     }
   }
@@ -132,7 +133,7 @@ if (!CALM) view = { ...view, zoom: view.zoom - .55 };
 
 // ---- State ------------------------------------------------------------
 let now = 0, playing = false, drawn = -1, tex = null;
-const on = { sensors: true, calls: true, radar: true, low: true, bowl: true };
+const on = { sensors: true, calls: true, radar: true, rain: !CALM, low: true, bowl: true };
 
 const square = document.createElement('canvas'); square.width = square.height = 32;
 { const g = square.getContext('2d'); g.fillStyle = '#17201a'; g.fillRect(2, 2, 28, 28); g.fillStyle = '#ffe14a'; g.fillRect(6, 6, 20, 20); }
@@ -177,9 +178,11 @@ function layers(ms, dt) {
       getFillColor: s => [...waterColor(s.d * .8 + 5), 235], material: { ambient: .62, diffuse: .55, shininess: 60, specularColor: [190, 240, 250] }, updateTriggers: { getElevation: drawn, getFillColor: drawn, getPosition: lie } }));
     L.push(new ScatterplotLayer({ id: 'caps', data: wet, getPosition: s => [s.p[0], s.p[1], s.g * lie + s.d * scale + 15 * k], getRadius: r * 1.02, getFillColor: [228, 252, 255, 245], updateTriggers: { getPosition: [drawn, scale] } }));
   }
-  if (on.radar && tall > .05 && drops.length) {
-    const len = 780 * k;
-    L.push(new LineLayer({ id: 'rain', data: rain(dt, view), getSourcePosition: d => [d.x, d.y, d.z * tall], getTargetPosition: d => [d.x, d.y, (d.z + len) * tall], getColor: d => [200, 220, 250, d.a], getWidth: 1, widthUnits: 'pixels', parameters: { depthMask: false } }));
+  if (on.radar && on.rain) {
+    // Tilted, drops fall straight down. Flat, the same fall runs down the screen, so it still reads as rain.
+    const len = 780 * k, b = view.bearing * Math.PI / 180, slide = (1 - tall) * .6 / 111320;
+    const ex = (Math.sin(b) + .25 * Math.cos(b)) * slide / .76, ny = (Math.cos(b) - .25 * Math.sin(b)) * slide, at = (d, z) => [d.x + ex * z, d.y + ny * z, z * tall];
+    L.push(new LineLayer({ id: 'rain', data: rain(dt, view), getSourcePosition: d => at(d, d.z), getTargetPosition: d => at(d, d.z + len), getColor: d => [200, 220, 250, d.a], getWidth: 1, widthUnits: 'pixels', parameters: { depthMask: false, depthTest: tall > .3 } }));
   }
   return L;
 }
@@ -247,6 +250,7 @@ const look = f => { setFlat(f); fly(moved ? { pitch: f ? 0 : 52, bearing: f ? 0 
 $('v-flat').onclick = () => look(true); $('v-3d').onclick = () => look(false);
 $('reset').onclick = () => { moved = false; $('reset').hidden = true; fly(home()); };
 for (const k of ['sensors', 'calls', 'radar', 'low', 'bowl']) $('t-' + k).onchange = e => { on[k] = e.target.checked; e.target.closest('.layer').classList.toggle('off', !on[k]); };
+$('t-rain').checked = on.rain; $('t-rain').onchange = e => { on.rain = e.target.checked; };
 const menu = o => { document.body.classList.toggle('open', o); $('menu').setAttribute('aria-expanded', o); };
 $('menu').onclick = () => menu(!document.body.classList.contains('open')); $('close').onclick = () => { menu(false); $('menu').focus(); }; $('veil').onclick = () => menu(false);
 $('more').onclick = () => { full = !full; document.body.classList.toggle('full', full); $('more').setAttribute('aria-expanded', full); $('more').textContent = full ? 'Less' : 'More'; chart(); };
