@@ -8,6 +8,8 @@ An animated, interactive map of the October 30, 2025 NYC rainstorm, combining th
 
 The map is published at: **https://i-c-grant.github.io/floodnet-hackathon/**
 
+A restyled version with 3D terrain is at: **https://i-c-grant.github.io/floodnet-hackathon/v2/** (see [Version 2](#version-2))
+
 ---
 
 ## Quick start
@@ -91,6 +93,21 @@ Though this project covers Oct. 30, 2025, the pipeline also works for other even
 
 ---
 
+## Version 2
+
+`docs/v2/` is a second version of the same storm map, with a Flat / 3D switch, exaggerated terrain, smoother radar and charts of rain, flooding and complaints on the timeline. It is three plain files with no build step: `index.html` (markup and styles), `app.js` (deck.gl map and controls) and `storm-data.js` (all data).
+
+`make publish` does not touch it. To rebuild `storm-data.js`:
+
+```bash
+pip install -r src/v2/requirements.txt
+src/v2/build.sh
+```
+
+This reads the sensor and 311 data out of `docs/index.html`, then downloads the full radar sequence, rainfall, elevation and street data. It takes a few minutes. Overture Maps only keeps recent releases, so set `OVERTURE_RELEASE` to a current one if the default is gone.
+
+---
+
 ## Data sources
 
 | Source | License |
@@ -98,3 +115,5 @@ Though this project covers Oct. 30, 2025, the pipeline also works for other even
 | [FloodNet NYC flood sensors](https://data.cityofnewyork.us/Environment/FloodNet-Flood-Sensor-Readings/aq7i-eu5q) | NYC Open Data |
 | [NYC 311 service requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) | NYC Open Data |
 | [NOAA MRMS (AWS Open Data)](https://registry.opendata.aws/noaa-mrms-pds/) | NOAA public domain |
+| [Terrain Tiles (AWS Open Data)](https://registry.opendata.aws/terrain-tiles/), v2 only | See [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+| [Overture Maps](https://docs.overturemaps.org/attribution/), v2 only | ODbL, © OpenStreetMap contributors, Overture Maps Foundation |
