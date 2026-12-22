@@ -14,3 +14,4 @@ $py "$here/ov.py" base water class,subtype -75.3 39.6 -72.6 41.7 raw/ov/water_wi
 $py "$here/bake.py" wide; $py "$here/bake.py" city; $py "$here/mesh.py"; $py "$here/pack.py"
 $py "$here/low.py"
 cp site/storm-data.js site/low-data.js "$repo/docs/v2/"
+"$here/stamp.sh"
