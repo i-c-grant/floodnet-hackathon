@@ -108,6 +108,8 @@ src/v2/build.sh
 
 This reads the sensor and 311 data out of `docs/index.html`, then downloads the full radar sequence, rainfall, elevation and street data. It takes a few minutes. Overture Maps only keeps recent releases, so set `OVERTURE_RELEASE` to a current one if the default is gone.
 
+After changing `app.js` by hand, run `src/v2/stamp.sh`. It updates the version tags on the script links in `index.html`, so visitors never get a new page with an old cached script.
+
 ---
 
 ## Data sources
