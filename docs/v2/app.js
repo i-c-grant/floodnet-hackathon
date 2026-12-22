@@ -17,8 +17,8 @@ const unzip = async b64 => {
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 };
-let vil, wide, city, steps;
-try { [vil, wide, city, steps] = await Promise.all([unzip(D.vil.gz), loadImage(D.baseWide), loadImage(D.baseCity), unzip(D.mesh.gz)]); }
+let vil, wide, city, steps, lowTex, bowlTex;
+try { [vil, wide, city, steps, lowTex, bowlTex] = await Promise.all([unzip(D.vil.gz), loadImage(D.baseWide), loadImage(D.baseCity), unzip(D.mesh.gz), loadImage(D.low), loadImage(D.bowl)]); }
 catch (e) { return fail('The map data could not be read. Try a current version of your browser.'); }
 
 // ---- Terrain: one grid, fine over the city and coarse around it --------
@@ -132,7 +132,7 @@ if (!CALM) view = { ...view, zoom: view.zoom - .55 };
 
 // ---- State ------------------------------------------------------------
 let now = 0, playing = false, drawn = -1, tex = null;
-const on = { sensors: true, calls: true, radar: true };
+const on = { sensors: true, calls: true, radar: true, low: true, bowl: true };
 
 const square = document.createElement('canvas'); square.width = square.height = 32;
 { const g = square.getContext('2d'); g.fillStyle = '#17201a'; g.fillRect(2, 2, 28, 28); g.fillStyle = '#ffe14a'; g.fillRect(6, 6, 20, 20); }
@@ -148,6 +148,8 @@ function layers(ms, dt) {
   const k = lift(), tall = clamp(view.pitch / 30), flatten = { depthMask: false };
   lie = relief();
   const L = [terrain('wide', meshWide, wide, {}), terrain('city', meshCity, city, flatten)];
+  if (on.low) L.push(terrain('low', meshCity, lowTex, flatten));
+  if (on.bowl) L.push(terrain('bowl', meshCity, bowlTex, flatten));
   if (on.radar && tex) L.push(terrain('radar', meshRadar, tex, flatten));
   const wet = D.sensors.filter(s => s.d > 0);
   if (on.sensors) {
@@ -244,7 +246,7 @@ const setFlat = f => { flat = f; $('v-flat').setAttribute('aria-pressed', f); $(
 const look = f => { setFlat(f); fly(moved ? { pitch: f ? 0 : 52, bearing: f ? 0 : -14 } : home(), 1100); };
 $('v-flat').onclick = () => look(true); $('v-3d').onclick = () => look(false);
 $('reset').onclick = () => { moved = false; $('reset').hidden = true; fly(home()); };
-for (const k of ['sensors', 'calls', 'radar']) $('t-' + k).onchange = e => { on[k] = e.target.checked; e.target.closest('.layer').classList.toggle('off', !on[k]); };
+for (const k of ['sensors', 'calls', 'radar', 'low', 'bowl']) $('t-' + k).onchange = e => { on[k] = e.target.checked; e.target.closest('.layer').classList.toggle('off', !on[k]); };
 const menu = o => { document.body.classList.toggle('open', o); $('menu').setAttribute('aria-expanded', o); };
 $('menu').onclick = () => menu(!document.body.classList.contains('open')); $('close').onclick = () => { menu(false); $('menu').focus(); }; $('veil').onclick = () => menu(false);
 $('more').onclick = () => { full = !full; document.body.classList.toggle('full', full); $('more').setAttribute('aria-expanded', full); $('more').textContent = full ? 'Less' : 'More'; chart(); };
