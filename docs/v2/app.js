@@ -5,7 +5,7 @@ if (!window.deck || !window.STORM) return fail('The map could not load. Check yo
 const { Deck, MapView, BitmapLayer, ScatterplotLayer, ColumnLayer, SimpleMeshLayer, LineLayer, IconLayer, FlyToInterpolator, COORDINATE_SYSTEM } = deck;
 const D = window.STORM, DUR = (D.end - D.start) / 1000, MAX = D.maxDepth;
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const RELIEF = 26;                              // times true height, the same at every zoom
+const RELIEF = 18;                              // times true height, the same at every zoom
 const HOLD = 12 * 60, LIFE = 15 * 60;          // each complaint shows 15 min, fading over the last 3
 const RATE = 600;                              // storm seconds per real second at 1x
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
