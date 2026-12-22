@@ -44,8 +44,9 @@ h1{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em}
 .layer label{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:17px;font-weight:700}
 .layer label span{flex:1}
 .layer label i{flex:none;width:13px;height:13px;background:var(--call)}
+.layer label.sub{min-height:36px;margin:-6px 0 10px;font-size:15px;font-weight:400}
 .layer+.layer,details{border-top:var(--rule)}
-.off>:not(label){opacity:.3}
+.off>:not(label),.off>.sub{opacity:.3}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:2px solid #fff;background:none;cursor:pointer}
 input[type=checkbox]:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
 #gauge{display:flex;align-items:flex-end;gap:24px;font-size:15px;padding:2px 0 16px}
@@ -130,6 +131,7 @@ details>:last-child{padding-bottom:10px}
   <div class="layer">
     <label><span>Radar VIL (kg/m²)</span><input type="checkbox" id="t-radar" checked></label>
     <div id="ramp"><span style="background:#7396cc">4</span><span style="background:#8fb0e2">8</span><span style="background:#b7cdf1">12</span><span style="background:#eef3ff">15+</span></div>
+    <label class="sub"><span>Falling rain</span><input type="checkbox" id="t-rain" checked></label>
   </div>
   <div class="layer">
     <label><span>Bowls and dips, depth</span><input type="checkbox" id="t-bowl" checked></label>
@@ -142,7 +144,7 @@ details>:last-child{padding-bottom:10px}
   <details><summary>Methodology</summary>
     <p><b>Sensors.</b> FloodNet ultrasonic depth sensors measure street flooding in real time. Circle size, color and column height show flood depth. Column heights are exaggerated. A ripple means the water is rising.</p>
     <p><b>311 complaints.</b> Flood-related 311 reports from NYC Open Data, filtered to 9 flooding- or sewer-related categories that increase in response to heavy rain. Each complaint shows for 15 minutes after it is opened.</p>
-    <p><b>Radar.</b> NOAA MRMS Vertically Integrated Liquid (VIL) shows the intensity of the rain band overhead. VIL was chosen over base reflectivity because it isolates the intense core of the storm from the broader, weaker system around it. Values below 4 kg/m² are hidden and the scale tops out at 15. Frames are about 2 minutes apart, blended and smoothed for display. The falling streaks are decorative, but they only land where VIL is above 4.</p>
+    <p><b>Radar.</b> NOAA MRMS Vertically Integrated Liquid (VIL) shows the intensity of the rain band overhead. VIL was chosen over base reflectivity because it isolates the intense core of the storm from the broader, weaker system around it. Values below 4 kg/m² are hidden and the scale tops out at 15. Frames are about 2 minutes apart, blended and smoothed for display. The falling streaks are decorative, but they only land where VIL is above 4. They start switched off if your device is set to reduce motion.</p>
     <p><b>Rain total.</b> NOAA MRMS radar-only rainfall in 15-minute steps, averaged over the five boroughs, counted from 1:30 PM. It is a radar estimate, not a gauge reading.</p>
     <p><b>How unusual.</b> NOAA's FLASH product rates the heaviest one-hour rain anywhere in the city at roughly a 1-in-5-year event, in eastern Queens around 4:20 PM.</p>
     <p><b>Terrain.</b> Bare-ground elevation, exaggerated 26 times. The part of any hill above 50 meters is squeezed to half that, and more above 130 meters, so the tallest hills don't tower over the city. The map opens flat; switch to 3D to see the relief and the columns.</p>
@@ -181,6 +183,6 @@ details>:last-child{padding-bottom:10px}
 <script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
 <script src="storm-data.js?v=7e7e54166a"></script>
 <script src="low-data.js?v=078a7c70c3"></script>
-<script src="app.js?v=e94009b2eb"></script>
+<script src="app.js?v=6d17d40913"></script>
 </body>
 </html>
