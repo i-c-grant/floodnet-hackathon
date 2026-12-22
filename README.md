@@ -119,5 +119,6 @@ After changing `app.js` by hand, run `src/v2/stamp.sh`. It updates the version t
 | [FloodNet NYC flood sensors](https://data.cityofnewyork.us/Environment/FloodNet-Flood-Sensor-Readings/aq7i-eu5q) | NYC Open Data |
 | [NYC 311 service requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) | NYC Open Data |
 | [NOAA MRMS (AWS Open Data)](https://registry.opendata.aws/noaa-mrms-pds/) | NOAA public domain |
+| [OpenFreeMap](https://openfreemap.org) basemap tiles, original map only | Free, no API key. © OpenMapTiles, data from OpenStreetMap (ODbL) |
 | [Terrain Tiles (AWS Open Data)](https://registry.opendata.aws/terrain-tiles/), v2 only | See [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [Overture Maps](https://docs.overturemaps.org/attribution/), v2 only | ODbL, © OpenStreetMap contributors, Overture Maps Foundation |

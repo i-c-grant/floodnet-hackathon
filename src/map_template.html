@@ -12,7 +12,7 @@
       width: 100%; height: 100%;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #e5e3df;
+      background: #f8f8f6;
     }
 
     #container { width: 100vw; height: 100vh; }
@@ -232,6 +232,17 @@
     #methodology-body b { color: #111; }
 
 
+    /* ── Map credit (required by OpenStreetMap and OpenMapTiles) ─── */
+    #credit {
+      position: fixed;
+      right: 8px; bottom: 5px;
+      font-size: 10px;
+      color: #666;
+      z-index: 90;
+    }
+    #credit a { color: inherit; text-decoration: none; }
+    #credit a:hover { text-decoration: underline; }
+
     /* ── Sources ─────────────────────────────────────────────────── */
     #sources {
       background: rgba(255, 255, 255, 0.92);
@@ -348,6 +359,7 @@
 <body>
 
 <div id="container"></div>
+<div id="credit"><a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">Data from OpenStreetMap</a></div>
 
 <div id="panel-backdrop"></div>
 <button id="panel-toggle" aria-label="Open panel">&#9776;</button>
@@ -542,7 +554,7 @@ const TOOLTIP_STYLE = {
 
 // ── deck.gl setup ─────────────────────────────────────────────────
 // Use deck.Deck (vanilla JS class), not deck.DeckGL (React wrapper).
-const { Deck, TileLayer, ScatterplotLayer, BitmapLayer, IconLayer } = deck;
+const { Deck, MVTLayer, ScatterplotLayer, BitmapLayer, IconLayer } = deck;
 
 // Square SVG icons — mask:true lets getColor tint + fade each layer
 const COMPLAINT_ICON = {
@@ -593,6 +605,36 @@ const deckgl = new Deck({
   },
 });
 
+// ── Basemap ───────────────────────────────────────────────────────
+// OpenFreeMap vector tiles (OpenMapTiles schema): free, no API key.
+// Drawn in light grays with no labels. The land color is the page background.
+const BASEMAP_LAYERS = ['landcover', 'park', 'water', 'aeroway', 'transportation'];  // drawing order
+const BASEMAP_FILL   = { landcover: [240, 242, 238], park: [236, 240, 234], water: [212, 218, 220], aeroway: [238, 239, 239] };
+// road class: [width in meters, gray]. Pixel limits below keep them legible at any zoom.
+const ROADS = { motorway: [44, 206], trunk: [36, 208], primary: [28, 214], secondary: [22, 220], tertiary: [15, 226], minor: [10, 231] };
+
+// Built once and reused on every frame, so tiles are never restyled during playback.
+const basemap = new MVTLayer({
+  id: 'basemap',
+  data: 'https://tiles.openfreemap.org/planet',
+  loadOptions: { mvt: { layers: BASEMAP_LAYERS } },
+  minZoom: 0, maxZoom: 14,
+  stroked: false,
+  getFillColor: f => {
+    const { layerName, class: kind } = f.properties;
+    if (layerName === 'landcover' && !['grass', 'wood', 'wetland'].includes(kind)) return [0, 0, 0, 0];
+    return BASEMAP_FILL[layerName] || [0, 0, 0, 0];
+  },
+  getLineColor: f => {
+    const { layerName, class: kind, brunnel } = f.properties;
+    const visible = layerName === 'transportation' && ROADS[kind] && brunnel !== 'tunnel';
+    return visible ? [ROADS[kind][1], ROADS[kind][1] + 2, ROADS[kind][1] + 3] : [0, 0, 0, 0];
+  },
+  getLineWidth: f => (ROADS[f.properties.class] || [0])[0],
+  lineWidthMinPixels: 0.8, lineWidthMaxPixels: 9,
+  lineCapRounded: true, lineJointRounded: true,
+});
+
 // Frame counter used as updateTrigger — increments each render so
 // deck.gl re-evaluates accessors without treating t_ms (a float) as
 // the signal, which would also force buffer rebuilds on sub-ms changes.
@@ -601,20 +643,7 @@ let frameId = 0;
 function buildLayers(t_ms) {
   frameId++;
   return [
-    // Basemap — CartoDB Positron raster tiles
-    new TileLayer({
-      id: 'basemap',
-      data: 'https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}@2x.png',
-      maxZoom: 19, minZoom: 0,
-      renderSubLayers(props) {
-        const { west, south, east, north } = props.tile.bbox;
-        return new BitmapLayer(props, {
-          data: null,
-          image: props.tile.data,
-          bounds: [west, south, east, north],
-        });
-      },
-    }),
+    basemap,
 
     // MRMS VIL raster — BitmapLayer, nearest-neighbour frame lookup. Gated by toggle.
     // Opacity is baked into the PNG alpha channel (transparent below 4 kg/m²,
