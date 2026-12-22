@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>10/30/2025 NYC Rainstorm</title>
-<meta name="description" content="Animated map of the October 30, 2025 rainstorm over New York City: radar, street flooding and 311 complaints.">
+<meta name="description" content="Animated map of the October 30, 2025 rainstorm over New York City: radar, street flooding, 311 complaints and low ground.">
 <meta name="theme-color" content="#0e1922">
 <style>
 /* Service notice: black, white and one yellow band, after subway service change posters */
@@ -52,6 +52,7 @@ input[type=checkbox]:checked{background:#fff url("data:image/svg+xml,%3Csvg xmln
 #gauge span{display:grid;justify-items:center;gap:6px}
 #gauge i{border-radius:50%}
 #ramp{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px;font-size:15px;font-weight:700;line-height:30px;text-align:center;color:#000}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px;font-size:15px;font-weight:700;line-height:30px;text-align:center;color:#fff}
 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:17px;font-weight:700}
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';font-size:26px;font-weight:400;line-height:1}
@@ -130,6 +131,14 @@ details>:last-child{padding-bottom:10px}
     <label><span>Radar VIL (kg/m²)</span><input type="checkbox" id="t-radar" checked></label>
     <div id="ramp"><span style="background:#7396cc">4</span><span style="background:#8fb0e2">8</span><span style="background:#b7cdf1">12</span><span style="background:#eef3ff">15+</span></div>
   </div>
+  <div class="layer">
+    <label><span>Bowls and dips, depth</span><input type="checkbox" id="t-bowl" checked></label>
+    <div class="steps"><span style="background:#8a3a68">1 ft</span><span style="background:#bb3c80">3 ft</span><span style="background:#f03e9c">6+ ft</span></div>
+  </div>
+  <div class="layer">
+    <label><span>Low land, above sea level</span><input type="checkbox" id="t-low" checked></label>
+    <div class="steps"><span style="background:#2b9158">0&ndash;5 ft</span><span style="background:#2a7153">5&ndash;10</span><span style="background:#29524a">10&ndash;20</span></div>
+  </div>
   <details><summary>Methodology</summary>
     <p><b>Sensors.</b> FloodNet ultrasonic depth sensors measure street flooding in real time. Circle size, color and column height show flood depth. Column heights are exaggerated. A ripple means the water is rising.</p>
     <p><b>311 complaints.</b> Flood-related 311 reports from NYC Open Data, filtered to 9 flooding- or sewer-related categories that increase in response to heavy rain. Each complaint shows for 15 minutes after it is opened.</p>
@@ -137,6 +146,8 @@ details>:last-child{padding-bottom:10px}
     <p><b>Rain total.</b> NOAA MRMS radar-only rainfall in 15-minute steps, averaged over the five boroughs, counted from 1:30 PM. It is a radar estimate, not a gauge reading.</p>
     <p><b>How unusual.</b> NOAA's FLASH product rates the heaviest one-hour rain anywhere in the city at roughly a 1-in-5-year event, in eastern Queens around 4:20 PM.</p>
     <p><b>Terrain.</b> Bare-ground elevation, exaggerated 26 times. The part of any hill above 50 meters is squeezed to half that, and more above 130 meters, so the tallest hills don't tower over the city. The map opens flat; switch to 3D to see the relief and the columns.</p>
+    <p><b>Bowls and dips.</b> Places where water on the surface would have to rise at least 1 foot before it could run downhill to the sea or a river. Found by filling the bare-ground elevation (7 meter cells) until it spills. Spots under 2,500 square meters are left out. Storm drains and pumps are not counted, and sunken highways and rail cuts show up too.</p>
+    <p><b>Low land.</b> Ground less than 20 feet above sea level (NAVD88).</p>
     <p><b>Animation.</b> Covers 1:30 PM to 11:00 PM ET on October 30, 2025.</p>
   </details>
   <details><summary>Sources</summary>
@@ -169,6 +180,7 @@ details>:last-child{padding-bottom:10px}
 
 <script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
 <script src="storm-data.js"></script>
+<script src="low-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

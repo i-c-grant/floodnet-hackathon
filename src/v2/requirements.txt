@@ -4,3 +4,4 @@ shapely
 pillow
 pyarrow
 eccodes
+numba

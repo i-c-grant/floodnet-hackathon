@@ -95,9 +95,11 @@ Though this project covers Oct. 30, 2025, the pipeline also works for other even
 
 ## Version 2
 
-`docs/v2/` is a second version of the same storm map, with a Flat / 3D switch, exaggerated terrain, smoother radar and charts of rain, flooding and complaints on the timeline. It is three plain files with no build step: `index.html` (markup and styles), `app.js` (deck.gl map and controls) and `storm-data.js` (all data).
+`docs/v2/` is a second version of the same storm map, with a Flat / 3D switch, exaggerated terrain, smoother radar and charts of rain, flooding and complaints on the timeline. It is four plain files with no build step: `index.html` (markup and styles), `app.js` (deck.gl map and controls), `storm-data.js` (storm data and base map) and `low-data.js` (low-ground overlays).
 
-`make publish` does not touch it. To rebuild `storm-data.js`:
+The low-ground overlays come from bare-ground elevation alone. "Bowls and dips" are closed depressions at least 1 foot deep and 2,500 m² in area; "low land" is ground under 20 feet above sea level. Storm drains and pumps are not modeled, and sunken highways and rail cuts count as bowls.
+
+`make publish` does not touch it. To rebuild the two data files:
 
 ```bash
 pip install -r src/v2/requirements.txt
