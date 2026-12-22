@@ -1,0 +1,6 @@
+numpy
+scipy
+shapely
+pillow
+pyarrow
+eccodes
