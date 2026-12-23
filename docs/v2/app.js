@@ -5,7 +5,7 @@ if (!window.deck || !window.STORM) return fail('The map could not load. Check yo
 const { Deck, MapView, BitmapLayer, ScatterplotLayer, ColumnLayer, SimpleMeshLayer, LineLayer, IconLayer, FlyToInterpolator, COORDINATE_SYSTEM } = deck;
 const D = window.STORM, DUR = (D.end - D.start) / 1000, MAX = D.maxDepth;
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const RELIEF = 18;                              // times true height, the same at every zoom
+const RELIEF = 14;                              // times true height, the same at every zoom
 const HOLD = 12 * 60, LIFE = 15 * 60;          // each complaint shows 15 min, fading over the last 3
 const RATE = 600;                              // storm seconds per real second at 1x
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -194,7 +194,7 @@ function spark(s) {
 const tipStyle = { background: '#0b0b0b', color: '#fff', font: "15px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif", padding: '0 14px 12px', maxWidth: '310px' };
 const map = new Deck({
   parent: box, views: new MapView({ repeat: false }), viewState: view, controller: { dragRotate: true, touchRotate: true }, layers: [], pickingRadius: 5,
-  onViewStateChange: ({ viewState, interactionState: s }) => { view = viewState; if (s && (s.isDragging || s.isZooming || s.isRotating || s.isPanning) && !s.inTransition) { moved = true; $('reset').hidden = false; if (flat === view.pitch > 3) setFlat(!flat); } },
+  onViewStateChange: ({ viewState, interactionState: s }) => { view = viewState; if (s && (s.isDragging || s.isZooming || s.isRotating || s.isPanning) && !s.inTransition) { moved = true; $('reset').hidden = false; if (s.isRotating && Math.abs(view.bearing - (flat ? 0 : -14)) > 4) hideHint(); if (flat === view.pitch > 3) setFlat(!flat); } },
   getCursor: ({ isDragging, isHovering }) => isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab',
   onWebGLInitialized: gl => { tex = new luma.Texture2D(gl, { width: RW, height: RH, data: radarPx, mipmaps: false, parameters: { 10240: 9729, 10241: 9729, 10242: 33071, 10243: 33071 } }); drawn = -1; },
   onError: e => console.error(e),
@@ -252,6 +252,10 @@ const menu = o => { document.body.classList.toggle('open', o); $('menu').setAttr
 $('menu').onclick = () => menu(!document.body.classList.contains('open')); $('close').onclick = () => { menu(false); $('menu').focus(); }; $('veil').onclick = () => menu(false);
 $('more').onclick = () => { full = !full; document.body.classList.toggle('full', full); $('more').setAttribute('aria-expanded', full); $('more').textContent = full ? 'Less' : 'More'; chart(); };
 addEventListener('keydown', e => e.key === 'Escape' && menu(false));
+// Ctrl + drag rotates the map, so don't let a Mac open its Ctrl + click menu there
+box.addEventListener('contextmenu', e => e.preventDefault());
+const hideHint = () => $('hint').classList.remove('on');
+setTimeout(hideHint, 14000);
 addEventListener('resize', () => { if (!moved) view = home(); });
 
 // ---- Loop -------------------------------------------------------------
@@ -263,7 +267,7 @@ function frame(ms) {
   map.setProps({ viewState: view, layers: layers(ms, dt) });
   requestAnimationFrame(frame);
 }
-window.stormMap = { seek: t => { now = t; }, play: setPlay, look: v => { view = { ...view, ...v, transitionDuration: 0 }; }, home };
+window.stormMap = { seek: t => { now = t; }, play: setPlay, look: v => { view = { ...view, ...v, transitionDuration: 0 }; }, home, view: () => view };
 if (CALM) now = 9000;
 setPlay(!CALM);
 requestAnimationFrame(t => { prev = t; frame(t); document.body.classList.add('ready'); if (!CALM) fly(settle, 4200); });

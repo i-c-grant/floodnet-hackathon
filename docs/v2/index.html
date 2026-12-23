@@ -33,6 +33,12 @@ h1{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em}
 #reset{right:136px;padding:0 18px;background:var(--k)}
 #reset:hover{background:#333}
 .open #menu{visibility:hidden}
+/* how to rotate: shown at first, gone after the first turn or a few seconds */
+#hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:2;padding:9px 16px;background:var(--k);font-size:16px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.ready #hint.on{opacity:1}
+.full #hint{bottom:232px}
+.touch{display:none}
+@media(hover:none) and (pointer:coarse){.touch{display:revert}.mouse{display:none}}
 
 #panel{position:fixed;top:0;left:0;bottom:56px;width:300px;overflow-y:auto;background:var(--k);z-index:6;transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s;scrollbar-width:thin;scrollbar-color:#777 transparent}
 .full #panel{bottom:216px}
@@ -110,7 +116,7 @@ details>:last-child{padding-bottom:10px}
  #reset{top:48px;right:auto;left:140px}
 }
 @media(max-width:400px){.full #clock{font-size:21px;padding-left:10px}}
-@media(prefers-reduced-motion:reduce){#panel,#map canvas{transition:none}}
+@media(prefers-reduced-motion:reduce){#hint,#panel,#map canvas{transition:none}}
 </style>
 </head>
 <body>
@@ -141,13 +147,27 @@ details>:last-child{padding-bottom:10px}
     <label><span>Low land, above sea level</span><input type="checkbox" id="t-low" checked></label>
     <div class="steps"><span style="background:#2b9158">0&ndash;5 ft</span><span style="background:#2a7153">5&ndash;10</span><span style="background:#29524a">10&ndash;20</span></div>
   </div>
+  <details><summary>Moving the map</summary>
+    <div class="mouse">
+    <p><b>Move.</b> Drag.</p>
+    <p><b>Zoom.</b> Scroll, or double-click.</p>
+    <p><b>Rotate and tilt.</b> Hold Ctrl and drag, or drag with the right mouse button. Left and right turn the map, up and down tilt it.</p>
+    </div>
+    <div class="touch">
+    <p><b>Move.</b> Drag with one finger.</p>
+    <p><b>Zoom.</b> Pinch.</p>
+    <p><b>Rotate.</b> Twist two fingers.</p>
+    <p><b>Tilt.</b> Use the Flat / 3D switch.</p>
+    </div>
+    <p><b>Start over.</b> Recenter, at the top of the map, returns to the opening view.</p>
+  </details>
   <details><summary>Methodology</summary>
     <p><b>Sensors.</b> FloodNet ultrasonic depth sensors measure street flooding in real time. Circle size, color and column height show flood depth. Column heights are exaggerated. A ripple means the water is rising.</p>
     <p><b>311 complaints.</b> Flood-related 311 reports from NYC Open Data, filtered to 9 flooding- or sewer-related categories that increase in response to heavy rain. Each complaint shows for 15 minutes after it is opened.</p>
     <p><b>Radar.</b> NOAA MRMS Vertically Integrated Liquid (VIL) shows the intensity of the rain band overhead. VIL was chosen over base reflectivity because it isolates the intense core of the storm from the broader, weaker system around it. Values below 4 kg/m² are hidden and the scale tops out at 15. Frames are about 2 minutes apart, blended and smoothed for display. The falling streaks are decorative, but they only land where VIL is above 4. They start switched off if your device is set to reduce motion.</p>
     <p><b>Rain total.</b> NOAA MRMS radar-only rainfall in 15-minute steps, averaged over the five boroughs, counted from 1:30 PM. It is a radar estimate, not a gauge reading.</p>
     <p><b>How unusual.</b> NOAA's FLASH product rates the heaviest one-hour rain anywhere in the city at roughly a 1-in-5-year event, in eastern Queens around 4:20 PM.</p>
-    <p><b>Terrain.</b> Bare-ground elevation, exaggerated 18 times. The part of any hill above 50 meters is squeezed to half that, and more above 130 meters, so the tallest hills don't tower over the city. Switch to Flat for a plain overhead view without the relief, columns or falling rain.</p>
+    <p><b>Terrain.</b> Bare-ground elevation, exaggerated 14 times. The part of any hill above 50 meters is squeezed to half that, and more above 130 meters, so the tallest hills don't tower over the city. Switch to Flat for a plain overhead view without the relief, columns or falling rain.</p>
     <p><b>Bowls and dips.</b> Places where water on the surface would have to rise at least 1 foot before it could run downhill to the sea or a river. Found by filling the bare-ground elevation (7 meter cells) until it spills. Spots under 2,500 square meters are left out. Storm drains and pumps are not counted, and sunken highways and rail cuts show up too.</p>
     <p><b>Low land.</b> Ground less than 20 feet above sea level (NAVD88).</p>
     <p><b>Animation.</b> Covers 1:30 PM to 11:00 PM ET on October 30, 2025.</p>
@@ -166,6 +186,7 @@ details>:last-child{padding-bottom:10px}
 
 <div id="view" role="group" aria-label="Map view"><button id="v-flat" aria-pressed="false">Flat</button><button id="v-3d" aria-pressed="true">3D</button></div>
 <button id="reset" hidden>Recenter</button>
+<div id="hint" class="on"><span class="mouse">Ctrl + drag to rotate and tilt</span><span class="touch">Twist two fingers to rotate</span></div>
 <section id="time" aria-label="Timeline">
   <div id="head"><button id="play" aria-label="Play"></button><div id="clock">1:30 PM</div></div>
   <div id="track"><svg id="chart" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="34200" step="60" value="0" aria-label="Storm time"></div>
@@ -183,6 +204,6 @@ details>:last-child{padding-bottom:10px}
 <script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
 <script src="storm-data.js?v=7e7e54166a"></script>
 <script src="low-data.js?v=078a7c70c3"></script>
-<script src="app.js?v=2bcacd7520"></script>
+<script src="app.js?v=bcaf0d6d76"></script>
 </body>
 </html>
