@@ -116,6 +116,8 @@ After changing `app.js` by hand, run `src/v2/stamp.sh`. It updates the version t
 
 ## Storm tide map
 
+This map is a personal experiment, not an official NYC or NYCEM product.
+
 `docs/storm-tide/` maps the coastal flooding of December 24, 2026, from midnight to 1:30 PM. It is built on the version 2 map, as three plain files with no build step: `index.html`, `app.js` and `storm-data.js`. Blue ground is what the normal tide would reach, and coral is the extra ground the storm surge added. The method, its limits and all sources are in the page's side panel. The sensor and gauge readings are preliminary live data, and the map is a fixed snapshot. The scripts that built `storm-data.js` are not in this repo.
 
 `make publish` and `src/v2/stamp.sh` do not touch it. After changing `app.js` or `storm-data.js`, update the `?v=` tag on its script link in `index.html`.
