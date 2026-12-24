@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12/24/2026 Storm Tide</title>
+<title>12/24/2026 Experimental Storm Tide</title>
 <meta name="description" content="Animated map of the December 24, 2026 storm tide around New York City: how far the sea spread over low ground, tide gauges, street flooding and rain.">
 <meta name="theme-color" content="#0e1922">
 <style>
@@ -31,6 +31,9 @@ h1{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em}
 #view button:hover{background:#333}
 #view [aria-pressed=true]{background:#fff;color:#000}
 .open #menu{visibility:hidden}
+#note{position:fixed;top:48px;left:0;z-index:2;padding:7px 18px 8px;background:var(--k);font-size:14px;line-height:1.3;pointer-events:none}
+#about{padding:16px 22px;font-size:15px;border-bottom:var(--rule)}
+@media(max-width:900px){#menu{font-size:17px}}
 /* how to rotate: shown at first, gone after the first turn or a few seconds */
 #hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:2;padding:9px 16px;background:var(--k);font-size:16px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 .ready #hint.on{opacity:1}
@@ -117,21 +120,24 @@ details>:last-child{padding-bottom:10px}
  .full #track{grid-column:1/3;grid-row:3;margin:0 14px}
  #view{top:48px;right:auto;left:0}
  #go{top:48px;right:auto;left:140px}
+ #note{top:96px;font-size:13px;padding:6px 12px 7px}
 }
 @media(max-width:400px){.full #clock{font-size:21px;padding-left:10px}}
 @media(prefers-reduced-motion:reduce){#hint,#panel,#map canvas{transition:none}}
 </style>
 </head>
 <body>
-<div id="load"><h1>12/24/2026 Storm Tide</h1><p id="msg">Loading tide gauges, terrain and flood sensors</p></div>
+<div id="load"><h1>12/24/2026 Experimental Storm Tide</h1><p id="msg">Loading tide gauges, terrain and flood sensors</p></div>
 <div id="map"></div>
 
-<button id="menu" aria-expanded="false" aria-controls="panel"><svg width="16" height="12" stroke="currentColor" stroke-width="3"><path d="M1 1h14M1 6h14M1 11h14"/></svg>12/24/2026 Storm Tide</button>
+<button id="menu" aria-expanded="false" aria-controls="panel"><svg width="16" height="12" stroke="currentColor" stroke-width="3"><path d="M1 1h14M1 6h14M1 11h14"/></svg>12/24/2026 Experimental Storm Tide</button>
+<p id="note">Personal experiment. Not an official NYC or NYCEM product.</p>
 <div id="veil"></div>
 
 <aside id="panel">
   <button id="close" aria-label="Close panel"><svg width="14" height="14" stroke="currentColor" stroke-width="3"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
-  <h1>12/24/2026<br>Storm Tide</h1>
+  <h1>12/24/2026<br>Experimental<br>Storm Tide</h1>
+  <p id="about">This is a personal project by Ian Grant, made with public data. It is not a product of NYC Emergency Management (NYCEM) or the City of New York, and it has not been reviewed or endorsed by either. Flood extents are rough estimates based on preliminary data and may be wrong. Do not use this map for safety, travel or property decisions.</p>
   <div class="layer">
     <label><span>The sea on the land</span><input type="checkbox" id="t-sea" checked></label>
     <div class="key"><i style="--c:var(--tide)"></i>Reached by a normal tide<i style="--c:var(--surge)"></i>Reached only because of the storm<i style="--c:repeating-linear-gradient(135deg,var(--surge) 0 3px,transparent 3px 7px)"></i>Lower than the sea, but no open path to it<i style="--c:rgba(255,98,66,.3)"></i>Where the storm water has drained away</div>
