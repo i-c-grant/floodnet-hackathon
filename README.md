@@ -10,6 +10,8 @@ The map is published at: **https://i-c-grant.github.io/floodnet-hackathon/**
 
 A restyled version with 3D terrain is at: **https://i-c-grant.github.io/floodnet-hackathon/v2/** (see [Version 2](#version-2))
 
+A map of the December 24, 2026 storm tide is at: **https://i-c-grant.github.io/floodnet-hackathon/storm-tide/** (see [Storm tide map](#storm-tide-map))
+
 ---
 
 ## Quick start
@@ -112,6 +114,14 @@ After changing `app.js` by hand, run `src/v2/stamp.sh`. It updates the version t
 
 ---
 
+## Storm tide map
+
+`docs/storm-tide/` maps the coastal flooding of December 24, 2026, from midnight to 1:30 PM. It is built on the version 2 map, as three plain files with no build step: `index.html`, `app.js` and `storm-data.js`. Blue ground is what the normal tide would reach, and coral is the extra ground the storm surge added. The method, its limits and all sources are in the page's side panel. The sensor and gauge readings are preliminary live data, and the map is a fixed snapshot. The scripts that built `storm-data.js` are not in this repo.
+
+`make publish` and `src/v2/stamp.sh` do not touch it. After changing `app.js` or `storm-data.js`, update the `?v=` tag on its script link in `index.html`.
+
+---
+
 ## Data sources
 
 | Source | License |
@@ -120,5 +130,8 @@ After changing `app.js` by hand, run `src/v2/stamp.sh`. It updates the version t
 | [NYC 311 service requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9) | NYC Open Data |
 | [NOAA MRMS (AWS Open Data)](https://registry.opendata.aws/noaa-mrms-pds/) | NOAA public domain |
 | [OpenFreeMap](https://openfreemap.org) basemap tiles, original map only | Free, no API key. © OpenMapTiles, data from OpenStreetMap (ODbL) |
-| [Terrain Tiles (AWS Open Data)](https://registry.opendata.aws/terrain-tiles/), v2 only | See [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
-| [Overture Maps](https://docs.overturemaps.org/attribution/), v2 only | ODbL, © OpenStreetMap contributors, Overture Maps Foundation |
+| [Terrain Tiles (AWS Open Data)](https://registry.opendata.aws/terrain-tiles/), v2 and storm tide maps | See [attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
+| [Overture Maps](https://docs.overturemaps.org/attribution/), v2 and storm tide maps | ODbL, © OpenStreetMap contributors, Overture Maps Foundation |
+| FloodNet live API, storm tide map only | Preliminary sensor data |
+| [NOAA Tides and Currents](https://tidesandcurrents.noaa.gov/) and [USGS water data](https://waterdata.usgs.gov/), storm tide map only | US government data |
+| [NOAA 2017 NYC topobathymetric lidar](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NYC_topobathy_BE_DEM_2017_9307/), storm tide map only | US government data |

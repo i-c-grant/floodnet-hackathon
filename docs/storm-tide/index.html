@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12/24/2026 Storm Tide</title>
+<meta name="description" content="Animated map of the December 24, 2026 storm tide around New York City: how far the sea spread over low ground, tide gauges, street flooding and rain.">
+<meta name="theme-color" content="#0e1922">
+<style>
+/* Service notice: black, white and one yellow band, after subway service change posters */
+:root{color-scheme:dark;--k:#0b0b0b;--band:#fccc0a;--flood:#45ddf5;--rain:#93b4e6;--call:#ffe14a;--tide:#2b7ac4;--surge:#ff6242;--rule:1px solid #555}
+*,*::before,*::after{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:#0e1922;color:#fff;font:16px/1.4 'Helvetica Neue',Helvetica,Arial,sans-serif}
+button,select,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#map{position:fixed;inset:0;touch-action:none}
+#map::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 42%,transparent 45%,rgba(8,15,21,.6) 100%)}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+.ready #map canvas{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;pointer-events:none;padding:24px}
+.ready #load{display:none}
+
+#menu{position:fixed;top:0;height:48px;z-index:3;font-weight:700}
+#menu{left:0;display:flex;align-items:center;gap:13px;padding:0 20px 0 18px;background:var(--band);color:#000;font-size:20px;letter-spacing:-.02em}
+#menu:hover{background:#ffdc4d}
+#menu:focus-visible,#close:focus-visible{outline-color:#000}
+#view{position:fixed;top:0;right:0;z-index:3;display:flex;padding:4px;background:var(--k)}
+#view button{height:40px;min-width:62px;padding:0 14px;font-size:17px;font-weight:700}
+#view button:hover{background:#333}
+#view [aria-pressed=true]{background:#fff;color:#000}
+.open #menu{visibility:hidden}
+/* how to rotate: shown at first, gone after the first turn or a few seconds */
+#hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:2;padding:9px 16px;background:var(--k);font-size:16px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.ready #hint.on{opacity:1}
+.full #hint{bottom:232px}
+.touch{display:none}
+@media(hover:none) and (pointer:coarse){.touch{display:revert}.mouse{display:none}}
+
+.key{display:grid;grid-template-columns:22px 1fr;gap:9px 11px;font-size:15px;line-height:1.3;padding:0 0 16px;align-items:center}
+.key i{height:22px;background:var(--c)}
+#go{position:fixed;top:0;right:142px;z-index:3;display:flex;padding:4px;background:var(--k)}
+#go button{height:40px;padding:0 14px;font-size:17px;font-weight:700;white-space:nowrap}
+#go button:hover{background:#333}#go [aria-pressed=true]{background:#fff;color:#000}
+#panel{position:fixed;top:0;left:0;bottom:56px;width:300px;overflow-y:auto;background:var(--k);z-index:6;transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s;scrollbar-width:thin;scrollbar-color:#777 transparent}
+.full #panel{bottom:216px}
+.open #panel{transform:none;visibility:visible}
+#panel h1{background:var(--band);color:#000;padding:20px 48px 22px 22px;white-space:nowrap}
+#close{position:absolute;top:0;right:0;width:48px;height:48px;display:grid;place-items:center;color:#000}
+.layer,details{margin:0 22px}
+.layer{padding-bottom:1px}
+.layer label{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-size:17px;font-weight:700}
+.layer label span{flex:1}
+.layer label i{flex:none;width:13px;height:13px;background:var(--call)}
+.layer label.sub{min-height:36px;margin:-6px 0 10px;font-size:15px;font-weight:400}
+.layer+.layer,details{border-top:var(--rule)}
+.off>:not(label),.off>.sub{opacity:.3}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:2px solid #fff;background:none;cursor:pointer}
+input[type=checkbox]:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
+#gauge{display:flex;align-items:flex-end;gap:24px;font-size:15px;padding:2px 0 16px}
+#gauge span{display:grid;justify-items:center;gap:6px}
+#gauge i{border-radius:50%}
+#ramp{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px;font-size:15px;font-weight:700;line-height:30px;text-align:center;color:#000}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px;font-size:15px;font-weight:700;line-height:30px;text-align:center;color:#fff}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:17px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:26px;font-weight:400;line-height:1}
+details[open] summary::after{content:'\2212'}
+details p,details a{font-size:15px;color:#ddd;margin-bottom:11px}
+details b{color:#fff}
+details a{display:block;color:#fff;text-underline-offset:3px;text-decoration-color:#888}
+details a:hover{color:var(--band)}
+details>:last-child{padding-bottom:10px}
+
+/* bottom band: a thin strip; More lifts it to show the charts */
+/* .985 on purpose: a fully opaque band made one renderer drop part of the map */
+#time{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,11,.985);z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;user-select:none;-webkit-user-select:none}
+#head{display:flex;align-items:center;height:56px;grid-column:1;grid-row:1}
+#play{width:56px;height:56px;background:#fff;color:#000;display:grid;place-items:center;flex:none}
+#play:hover{background:var(--band)}
+#clock{width:136px;padding-left:16px;font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ctl{display:flex;gap:8px;padding:6px 10px 0 0;grid-column:3;grid-row:1}
+#ctl>*{height:44px;padding:0 16px;background:#2a2a2a;font-weight:700;white-space:nowrap}
+#ctl>:hover{background:#444}
+#ctl option{background:#2a2a2a}
+#speed,#stats{display:none}
+#speed{appearance:none;-webkit-appearance:none;border:0;text-align:center;text-align-last:center;cursor:pointer}
+#track{grid-column:2;grid-row:1;position:relative;height:56px;margin:0 22px 0 8px}
+#track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-size:14px;font-weight:700}
+#track text{fill:#fff;text-anchor:middle}
+#scrub{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:1;touch-action:none}
+#track:focus-within #needle{fill:var(--band)}
+.full #time{grid-template-columns:300px minmax(0,1fr);grid-template-rows:56px 160px}
+.full #clock{font-size:32px;width:auto}
+.full #ctl{grid-column:2;justify-self:end;padding-right:22px}
+.full #speed{display:block}
+.full #track{grid-row:2;height:160px}
+.full #stats{display:block;grid-column:1;grid-row:2;padding-left:22px}
+#stats div{height:44px;display:flex;align-items:center;gap:12px;font-size:15px}
+#stats i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#000;display:grid;place-items:center;font:700 18px/1 'Helvetica Neue',Helvetica,Arial,sans-serif}
+#stats b{font-size:23px;min-width:62px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#veil{display:none}
+@media(max-width:820px){.open #veil{display:block;position:fixed;inset:0;background:rgba(5,10,14,.6);z-index:5}#panel,.full #panel{bottom:0}}
+@media(max-width:700px){
+ #clock{width:108px;padding-left:12px;font-size:22px}
+ #track{margin:0 14px 0 4px}
+ #ctl>*{padding:0 12px}
+ .full #time{grid-template-columns:auto minmax(0,1fr);grid-template-rows:56px 66px 160px}
+ .full #clock{font-size:24px;width:auto}
+ .full #ctl{padding-right:10px;gap:6px}
+ .full #stats{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/3;padding:12px 14px 0;gap:8px}
+ #stats div{height:auto;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px;line-height:1.2}
+ #stats i{width:26px;height:26px;font-size:15px}
+ #stats b{font-size:21px;line-height:26px;min-width:0}
+ #stats span{grid-column:1/3}
+ .full #track{grid-column:1/3;grid-row:3;margin:0 14px}
+ #view{top:48px;right:auto;left:0}
+ #go{top:48px;right:auto;left:140px}
+}
+@media(max-width:400px){.full #clock{font-size:21px;padding-left:10px}}
+@media(prefers-reduced-motion:reduce){#hint,#panel,#map canvas{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><h1>12/24/2026 Storm Tide</h1><p id="msg">Loading tide gauges, terrain and flood sensors</p></div>
+<div id="map"></div>
+
+<button id="menu" aria-expanded="false" aria-controls="panel"><svg width="16" height="12" stroke="currentColor" stroke-width="3"><path d="M1 1h14M1 6h14M1 11h14"/></svg>12/24/2026 Storm Tide</button>
+<div id="veil"></div>
+
+<aside id="panel">
+  <button id="close" aria-label="Close panel"><svg width="14" height="14" stroke="currentColor" stroke-width="3"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
+  <h1>12/24/2026<br>Storm Tide</h1>
+  <div class="layer">
+    <label><span>The sea on the land</span><input type="checkbox" id="t-sea" checked></label>
+    <div class="key"><i style="--c:var(--tide)"></i>Reached by a normal tide<i style="--c:var(--surge)"></i>Reached only because of the storm<i style="--c:repeating-linear-gradient(135deg,var(--surge) 0 3px,transparent 3px 7px)"></i>Lower than the sea, but no open path to it<i style="--c:rgba(255,98,66,.3)"></i>Where the storm water has drained away</div>
+  </div>
+  <div class="layer">
+    <label><span>Tide gauges</span><input type="checkbox" id="t-staffs" checked></label>
+    <div class="key"><i style="--c:var(--tide)"></i>Normal tide<i style="--c:var(--surge)"></i>Storm surge on top</div>
+  </div>
+  <div class="layer">
+    <label><span>FloodNet sensor depth</span><input type="checkbox" id="t-sensors" checked></label>
+    <div id="gauge"><span><i style="width:9px;height:9px;background:#8a9eaa"></i>Dry</span><span><i style="width:27px;height:27px;background:#33abc9"></i>12 in</span><span><i style="width:50px;height:50px;background:#d2f9ff"></i>28 in</span></div>
+  </div>
+  <div class="layer">
+    <label><span>Radar rain rate (in/hr)</span><input type="checkbox" id="t-radar" checked></label>
+    <div id="ramp"><span style="background:#748296">0.1</span><span style="background:#8a9cb8">0.25</span><span style="background:#a9b9d6">0.5</span><span style="background:#e1e8f5">1+</span></div>
+    <label class="sub"><span>Falling rain (3D only)</span><input type="checkbox" id="t-rain"></label>
+  </div>
+  <details><summary>Moving the map</summary>
+    <div class="mouse">
+    <p><b>Move.</b> Drag.</p>
+    <p><b>Zoom.</b> Scroll, or double-click.</p>
+    <p><b>Rotate and tilt.</b> Hold Ctrl and drag, or drag with the right mouse button. Left and right turn the map, up and down tilt it.</p>
+    </div>
+    <div class="touch">
+    <p><b>Move.</b> Drag with one finger.</p>
+    <p><b>Zoom.</b> Pinch.</p>
+    <p><b>Rotate.</b> Twist two fingers.</p>
+    <p><b>Tilt.</b> Use the Flat / 3D switch.</p>
+    </div>
+    <p><b>Start over.</b> City and Jamaica Bay, at the top of the map, return to those views.</p>
+  </details>
+  <details><summary>Methodology</summary>
+    <p><b>Snapshot.</b> Covers 12:00 AM to 1:30 PM ET on December 24, 2026. Light rain was still falling and some sensors still had water, so the totals will change.</p>
+    <p><b>What this shows.</b> A few feet of water is too thin to see on a map this size, so the sea is drawn by how far it reaches across the ground. Blue is where the normal tide would have been at that moment. Coral is the extra ground the storm added. The pale lines offshore move toward land as the water rises and back out as it falls. They are not waves.</p>
+    <p><b>Tide gauges.</b> Water levels are from NOAA (The Battery, Kings Point, Sandy Hook) and USGS (the other six), both preliminary. Surge is the water level minus NOAA's predicted tide. USGS gauges have no predicted tide, so Inwood uses NOAA's prediction for a nearby point in Jamaica Bay, and the rest use the surge at the nearest NOAA gauge. One bad reading at Inwood was removed. Where a USGS gauge had not reported its last half hour or so, the line carries on with the predicted fall. Gauge heights use a quarter of the sensor column scale.</p>
+    <p><b>Where the sea reaches.</b> An estimate. The nearest gauges set the water level at each spot, and the water spreads over 2017 bare-ground lidar wherever a low enough path leads in from open water. It ignores waves, rain, pumps and storm drains, and small walls may be missed. Striped ground is lower than the sea with no open path to it, so water could still come up through drains. There is no land estimate for New Jersey or Nassau County.</p>
+    <p><b>Check against the sensors.</b> All 27 sensors that reached 4 inches have ground within about 100 feet that was lower than the sea's peak, but only 9 are close to ground the sea could reach over land in this estimate. Of the 362 sensors that stayed under 1 inch, 41 also have ground that low nearby. If each sensor's water had been lower by the size of the surge, none of the 27 would have reached 4 inches.</p>
+    <p><b>Sensors.</b> FloodNet ultrasonic depth sensors, read from FloodNet's live feed about once a minute. This is preliminary data, cleaned here and not yet reviewed by FloodNet. A sensor counts as flooded at 1 inch or more for at least 10 minutes. 404 working sensors are shown. Left out are 27 with too few readings, 5 whose readings were mostly blank, and 4 whose readings were stuck or flickering. Sensors marked coastal are ones FloodNet lists as coastal. Circle size, color and column height show flood depth, on a slightly taller scale than the October 30 map. Column heights are exaggerated. A ripple means the water is rising.</p>
+    <p><b>311 complaints.</b> Not included. NYC Open Data had not posted reports for this storm when the map was made.</p>
+    <p><b>Radar.</b> NOAA MRMS surface rain rate, in frames 2 minutes apart, blended and smoothed for display. Rates under about 0.04 inches an hour are hidden and the scale tops out at 1 inch an hour. The October 30 map shows a different radar product, VIL, which misses most of a steady rain like this one, so the two radar layers can't be compared directly. The falling streaks are decorative, but they only land where it is raining. They start switched off.</p>
+    <p><b>Rain total.</b> NOAA MRMS radar rainfall in 15-minute steps, scaled each hour to match NOAA's gauge-corrected estimate, averaged over the five boroughs and counted from midnight. The part after 1:00 PM uses the storm-long correction because the hourly one was not out yet.</p>
+    <p><b>How unusual.</b> Not very, for rain alone. The heaviest hour anywhere in the city was about 0.7 inches, and NOAA's FLASH product did not rate any one-hour rain in the city as even a 1-in-1-year event.</p>
+    <p><b>Terrain.</b> Bare-ground elevation, exaggerated 14 times. The part of any hill above 50 meters is squeezed to half that, and more above 130 meters. Switch to Flat for a plain overhead view without the relief, columns or falling rain.</p>
+
+  </details>
+  <details><summary>Sources</summary>
+    <div>
+    <a href="https://www.floodnet.nyc/" target="_blank" rel="noopener">FloodNet NYC: live flood sensor readings</a>
+    <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides and Currents: water levels and predicted tides</a>
+    <a href="https://waterdata.usgs.gov/" target="_blank" rel="noopener">USGS: coastal water levels</a>
+    <a href="https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/NYC_topobathy_BE_DEM_2017_9307/" target="_blank" rel="noopener">NOAA: 2017 NYC lidar ground elevation</a>
+    <a href="https://registry.opendata.aws/noaa-mrms-pds/" target="_blank" rel="noopener">NOAA MRMS, AWS Open Data: radar and rainfall</a>
+    <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles, AWS Open Data: elevation</a>
+    <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps and © OpenStreetMap contributors: streets, water, parks</a>
+    <a href="https://github.com/i-c-grant/floodnet-hackathon" target="_blank" rel="noopener">Code: github.com/i-c-grant/floodnet-hackathon</a>
+    </div>
+  </details>
+</aside>
+
+<div id="view" role="group" aria-label="Map view"><button id="v-flat" aria-pressed="false">Flat</button><button id="v-3d" aria-pressed="true">3D</button></div>
+<div id="go" role="group" aria-label="Place"><button id="go-city" aria-pressed="false">City</button><button id="go-bay" aria-pressed="true">Jamaica Bay</button></div>
+<div id="hint" class="on"><span class="mouse">Ctrl + drag to rotate and tilt</span><span class="touch">Twist two fingers to rotate</span></div>
+<section id="time" aria-label="Timeline">
+  <div id="head"><button id="play" aria-label="Play"></button><div id="clock">12:00 AM</div></div>
+  <div id="track"><svg id="chart" aria-hidden="true"></svg><input type="range" id="scrub" min="0" max="48600" step="60" value="0" aria-label="Storm time"></div>
+  <div id="ctl">
+    <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    <button id="more" aria-expanded="false">More</button>
+  </div>
+  <div id="stats">
+    <div><i style="--c:var(--surge)" aria-hidden="true">S</i><b id="s-sea">0.0</b><span>ft above normal tide, Jamaica Bay</span></div>
+    <div><i style="--c:var(--rain)" aria-hidden="true">R</i><b id="s-rain">0.00</b><span>inches of rain</span></div>
+    <div><i style="--c:var(--flood)" aria-hidden="true">F</i><b id="s-flood">0</b><span>sensors flooded</span></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/deck.gl@8.9.36/dist.min.js"></script>
+<script src="storm-data.js?v=e842a8a3ff"></script>
+<script src="app.js?v=30f28a036a"></script>
+</body>
+</html>
