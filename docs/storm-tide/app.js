@@ -154,7 +154,7 @@ function rain(dt, view) {
 
 // ---- Camera -----------------------------------------------------------
 const box = $('map'), W = () => box.clientWidth, H = () => box.clientHeight;
-let view, flat = false, moved = false, bay = true;
+let view, flat = false, moved = false, bay = false;
 function home(is3d = !flat) {
   const w = W(), h = H(), foot = 70;
   if (bay) { const zoom = clamp(Math.min(Math.log2((w - 30) * 360 / 512 / .29), Math.log2((h - foot - 50) * 360 / 512 / .16)), 9.6, 12); return { longitude: -73.828, latitude: 40.622, zoom, pitch: is3d ? 52 : 0, bearing: is3d ? -14 : 0, minZoom: 8, maxZoom: 13.2, maxPitch: 60 }; }
@@ -311,7 +311,6 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 window.stormMap = { goTo, seek: t => { now = t; }, play: setPlay, look: v => { view = { ...view, ...v, transitionDuration: 0 }; }, home, view: () => view };
-if (CALM) now = D.busiest;
 setPlay(!CALM);
 requestAnimationFrame(t => { prev = t; frame(t); document.body.classList.add('ready'); if (!CALM) fly(settle, 4200); });
 })();
